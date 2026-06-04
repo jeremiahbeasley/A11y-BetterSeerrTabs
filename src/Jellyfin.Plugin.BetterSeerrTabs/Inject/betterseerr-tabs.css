@@ -24,6 +24,11 @@
     overflow: hidden;
 }
 
+.betterseerr-box-card:focus-visible {
+    outline: 2px solid var(--focusBorderColor, #00a4dc);
+    outline-offset: 2px;
+}
+
 .betterseerr-box-backdrop {
     position: absolute;
     inset: 0;
@@ -85,12 +90,12 @@
     border: none;
     padding: 0;
     margin: 0;
-    color: var(--secondaryTextColor, #999);
+    color: var(--secondaryTextColor, #b3b3b3);
     font-size: 0.85em;
     font-weight: normal;
     cursor: pointer;
     white-space: nowrap;
-    opacity: 0.75;
+    opacity: 1;
     transition: opacity 0.15s;
 }
 
@@ -98,6 +103,11 @@
 .betterseerr-view-more:focus {
     opacity: 1;
     color: var(--primaryTextColor, #ccc);
+}
+
+.betterseerr-view-more:focus-visible {
+    outline: 2px solid var(--focusBorderColor, #00a4dc);
+    outline-offset: 2px;
 }
 
 .betterseerr-grid-view {
@@ -129,6 +139,15 @@
     padding: 1em 1.5em;
     color: var(--secondaryTextColor);
     text-align: center;
+}
+
+.betterseerr-discover-card[role="button"] {
+    cursor: pointer;
+}
+
+.betterseerr-discover-card[role="button"]:focus-visible {
+    outline: 2px solid var(--focusBorderColor, #00a4dc);
+    outline-offset: 2px;
 }
 
 @keyframes betterseerr-fadein {

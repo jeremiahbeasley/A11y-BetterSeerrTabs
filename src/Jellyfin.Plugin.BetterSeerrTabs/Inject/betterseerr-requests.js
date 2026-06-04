@@ -263,7 +263,7 @@
             html +=
                 '<button type="button" class="betterseerr-request-action-btn betterseerr-request-play-btn" ' +
                     'data-jellyfin-item-id="' + safeItemId + '" ' +
-                    'aria-label="Open ' + safeTitle + ' in Jellyfin" title="Open in Jellyfin">' +
+                    'aria-label="Play" title="Open ' + safeTitle + ' in Jellyfin">' +
                     '<span class="material-icons" aria-hidden="true">play_arrow</span>' +
                 '</button>';
         }
@@ -271,12 +271,12 @@
         html +=
             '<button type="button" class="betterseerr-request-action-btn betterseerr-request-modal-btn" ' +
                 'data-tmdb-id="' + safeTmdbId + '" data-media-type="' + safeMediaType + '" ' +
-                'aria-label="View request details for ' + safeTitle + '" title="Request details">' +
+                'aria-label="Details" title="View request details for ' + safeTitle + '">' +
                 '<span class="material-icons" aria-hidden="true">download</span>' +
             '</button>' +
             '<button type="button" class="betterseerr-request-action-btn betterseerr-request-seerr-btn" ' +
                 'data-tmdb-id="' + safeTmdbId + '" data-media-type="' + safeMediaType + '" ' +
-                'aria-label="Open ' + safeTitle + ' in Jellyseerr" title="Open in Jellyseerr">' +
+                'aria-label="Open in Jellyseerr" title="Open ' + safeTitle + ' in Jellyseerr">' +
                 SEERR_LOGO +
             '</button>';
 
@@ -286,7 +286,7 @@
                 html +=
                     '<button type="button" class="betterseerr-request-action-btn betterseerr-request-radarr-btn" ' +
                         'data-open-url="' + escapeHtml(radarrUrl) + '" ' +
-                        'aria-label="Open ' + safeTitle + ' in Radarr" title="Open in Radarr">' +
+                        'aria-label="Open in Radarr" title="Open ' + safeTitle + ' in Radarr">' +
                         RADARR_LOGO +
                     '</button>';
             }
@@ -298,7 +298,7 @@
                 html +=
                     '<button type="button" class="betterseerr-request-action-btn betterseerr-request-sonarr-btn" ' +
                         'data-open-url="' + escapeHtml(sonarrUrl) + '" ' +
-                        'aria-label="Open ' + safeTitle + ' in Sonarr" title="Open in Sonarr">' +
+                        'aria-label="Open in Sonarr" title="Open ' + safeTitle + ' in Sonarr">' +
                         SONARR_LOGO +
                     '</button>';
             }
@@ -406,13 +406,19 @@
             : (isTransfer
                 ? formatBytes(progress.downloadedBytes) + '/' + formatBytes(progress.totalBytes)
                 : (progress.statusLabel || ''));
+        // Provide a screen-reader status that names the state plus percent,
+        // since the colour-only progress bar itself is aria-hidden.
+        const statusText = isFailed
+            ? 'Failed to find content'
+            : ((progress.statusLabel || 'Status') + ': ' + percentText);
 
         return (
             '<div class="betterseerr-request-progress" data-status="' + statusKey + '">' +
                 '<div class="betterseerr-request-progress-bar" aria-hidden="true">' +
                     '<div class="betterseerr-request-progress-fill" style="width:' + percent + '%"></div>' +
                 '</div>' +
-                '<div class="betterseerr-request-progress-meta">' +
+                '<div class="betterseerr-request-progress-meta" aria-live="polite">' +
+                    '<span class="betterseerr-request-progress-status betterseerr-sr-only">' + escapeHtml(statusText) + '</span>' +
                     '<span class="betterseerr-request-progress-percent">' + escapeHtml(percentText) + '</span>' +
                     '<span class="betterseerr-request-progress-detail">' + escapeHtml(detailText) + '</span>' +
                 '</div>' +

@@ -135,9 +135,10 @@
             line-height: 1.4;
         }
 
-        .bst-input:focus {
+        .bst-input:focus-visible {
             border-color: var(--accent, #00a4dc);
-            outline: none;
+            outline: 2px solid var(--focusBorderColor, #00a4dc);
+            outline-offset: 2px;
         }
 
         .bst-input.bst-textarea {
@@ -303,7 +304,7 @@
         }
 
         .bst-toggle input:focus-visible + .bst-toggle-slider {
-            outline: 2px solid var(--accent, #00a4dc);
+            outline: 2px solid var(--focusBorderColor, #00a4dc);
             outline-offset: 2px;
         }
 
@@ -329,7 +330,11 @@
         .bst-customize-btn:hover,
         .bst-customize-btn:focus-visible {
             border-color: var(--accent, #00a4dc);
-            outline: none;
+        }
+
+        .bst-customize-btn:focus-visible {
+            outline: 2px solid var(--focusBorderColor, #00a4dc);
+            outline-offset: 2px;
         }
 
         .bst-modal-overlay {
@@ -478,47 +483,47 @@
                         <div class="bst-field-desc bst-field-desc--inline">
                             In <strong>Dashboard → Plugins → Custom Tabs</strong>, add tabs using the values below
                         </div>
-                        <a class="bst-link" href="/web/#/configurationpage?name=Custom%20Tabs">Open Custom Tabs</a>
+                        <a class="bst-link" data-bst-customtabs-link href="/web/#/configurationpage?name=A11y-Custom%20Tabs">Open Custom Tabs</a>
                     </div>
                     <div class="bst-tabs-grid">
                         <div class="bst-card">
                             <div class="bst-input-group">
-                                <label class="bst-label">Display text</label>
-                                <input type="text" class="bst-input" readonly value="Movies" />
+                                <label class="bst-label" for="bstTabMoviesText">Display text</label>
+                                <input id="bstTabMoviesText" type="text" class="bst-input" readonly value="Movies" />
                             </div>
                             <div class="bst-input-group">
-                                <label class="bst-label">Html Content</label>
-                                <textarea class="bst-input bst-textarea" readonly>&lt;div class="sections betterseerr-movies-sections"&gt;&lt;/div&gt;</textarea>
-                            </div>
-                        </div>
-                        <div class="bst-card">
-                            <div class="bst-input-group">
-                                <label class="bst-label">Display text</label>
-                                <input type="text" class="bst-input" readonly value="TV Shows" />
-                            </div>
-                            <div class="bst-input-group">
-                                <label class="bst-label">Html Content</label>
-                                <textarea class="bst-input bst-textarea" readonly>&lt;div class="sections betterseerr-tv-sections"&gt;&lt;/div&gt;</textarea>
+                                <label class="bst-label" for="bstTabMoviesHtml">Html Content</label>
+                                <textarea id="bstTabMoviesHtml" class="bst-input bst-textarea" readonly>&lt;div class="sections betterseerr-movies-sections"&gt;&lt;/div&gt;</textarea>
                             </div>
                         </div>
                         <div class="bst-card">
                             <div class="bst-input-group">
-                                <label class="bst-label">Display text</label>
-                                <input type="text" class="bst-input" readonly value="Requests" />
+                                <label class="bst-label" for="bstTabTvText">Display text</label>
+                                <input id="bstTabTvText" type="text" class="bst-input" readonly value="TV Shows" />
                             </div>
                             <div class="bst-input-group">
-                                <label class="bst-label">Html Content</label>
-                                <textarea class="bst-input bst-textarea" readonly>&lt;div class="sections betterseerr-requests-sections"&gt;&lt;/div&gt;</textarea>
+                                <label class="bst-label" for="bstTabTvHtml">Html Content</label>
+                                <textarea id="bstTabTvHtml" class="bst-input bst-textarea" readonly>&lt;div class="sections betterseerr-tv-sections"&gt;&lt;/div&gt;</textarea>
                             </div>
                         </div>
                         <div class="bst-card">
                             <div class="bst-input-group">
-                                <label class="bst-label">Display text</label>
-                                <input type="text" class="bst-input" readonly value="Letterboxd" />
+                                <label class="bst-label" for="bstTabRequestsText">Display text</label>
+                                <input id="bstTabRequestsText" type="text" class="bst-input" readonly value="Requests" />
                             </div>
                             <div class="bst-input-group">
-                                <label class="bst-label">Html Content</label>
-                                <textarea class="bst-input bst-textarea" readonly>&lt;div class="sections betterseerr-letterboxd-sections"&gt;&lt;/div&gt;</textarea>
+                                <label class="bst-label" for="bstTabRequestsHtml">Html Content</label>
+                                <textarea id="bstTabRequestsHtml" class="bst-input bst-textarea" readonly>&lt;div class="sections betterseerr-requests-sections"&gt;&lt;/div&gt;</textarea>
+                            </div>
+                        </div>
+                        <div class="bst-card">
+                            <div class="bst-input-group">
+                                <label class="bst-label" for="bstTabLetterboxdText">Display text</label>
+                                <input id="bstTabLetterboxdText" type="text" class="bst-input" readonly value="Letterboxd" />
+                            </div>
+                            <div class="bst-input-group">
+                                <label class="bst-label" for="bstTabLetterboxdHtml">Html Content</label>
+                                <textarea id="bstTabLetterboxdHtml" class="bst-input bst-textarea" readonly>&lt;div class="sections betterseerr-letterboxd-sections"&gt;&lt;/div&gt;</textarea>
                             </div>
                         </div>
                     </div>
@@ -749,14 +754,14 @@
                 <span class="bst-modal-row-label">Duotone filter</span>
                 <div class="bst-duotone-controls">
                     <label class="bst-toggle">
-                        <input id="bstCustomizeDuotone" type="checkbox" />
+                        <input id="bstCustomizeDuotone" type="checkbox" aria-label="Duotone filter" />
                         <span class="bst-toggle-slider"></span>
                     </label>
                     <label class="bst-color-swatch" title="Color 1 (shadows)">
-                        <input id="bstCustomizeDuotoneDark" type="color" value="#969696" />
+                        <input id="bstCustomizeDuotoneDark" type="color" value="#969696" aria-label="Duotone dark color (shadows)" />
                     </label>
                     <label class="bst-color-swatch" title="Color 2 (highlights)">
-                        <input id="bstCustomizeDuotoneLight" type="color" value="#ffffff" />
+                        <input id="bstCustomizeDuotoneLight" type="color" value="#ffffff" aria-label="Duotone light color (highlights)" />
                     </label>
                 </div>
             </div>
@@ -889,10 +894,46 @@
                 customizeDuotoneDark.disabled = !enabled;
             }
 
+            // WCAG 2.1.2: keep keyboard focus locked inside the customize modal
+            // while it is open, and return it to the trigger on close.
+            let customizeReturnFocusEl = null;
+
+            function trapCustomizeFocus(event) {
+                if (event.key !== 'Tab') {
+                    return;
+                }
+                const dialog = customizeModal.querySelector('.bst-modal');
+                const focusables = dialog.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+                const enabled = Array.prototype.filter.call(focusables, function (el) {
+                    return !el.disabled && el.offsetParent !== null;
+                });
+                if (!enabled.length) {
+                    event.preventDefault();
+                    return;
+                }
+                const first = enabled[0];
+                const last = enabled[enabled.length - 1];
+                if (!dialog.contains(document.activeElement)) {
+                    event.preventDefault();
+                    first.focus();
+                } else if (event.shiftKey && document.activeElement === first) {
+                    event.preventDefault();
+                    last.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                    event.preventDefault();
+                    first.focus();
+                }
+            }
+
             function closeCustomizeModal() {
                 activeCustomizeKey = null;
                 customizeModal.classList.remove('is-open');
                 customizeModal.setAttribute('aria-hidden', 'true');
+                customizeModal.removeEventListener('keydown', trapCustomizeFocus);
+                if (customizeReturnFocusEl && customizeReturnFocusEl.isConnected) {
+                    customizeReturnFocusEl.focus();
+                }
+                customizeReturnFocusEl = null;
             }
 
             function openCustomizeModal(key) {
@@ -912,6 +953,11 @@
 
                 customizeModal.classList.add('is-open');
                 customizeModal.setAttribute('aria-hidden', 'false');
+
+                // Lock focus into the dialog until it is dismissed.
+                customizeReturnFocusEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+                customizeModal.addEventListener('keydown', trapCustomizeFocus);
+                customizeDuotone.focus();
             }
 
             function applyCustomizeModal() {
@@ -993,13 +1039,43 @@
                 });
             }
 
+            // Resolve the first installed+active plugin from a priority-ordered
+            // name list. Lets us accept either the A11y- fork or the upstream
+            // plugin, preferring the A11y- version when both are present.
+            function resolveInstalledPlugin(namesInPriorityOrder) {
+                return ApiClient.ajax({
+                    type: 'GET',
+                    url: ApiClient.getUrl('/Plugins'),
+                    dataType: 'json'
+                }).then(function (plugins) {
+                    for (let i = 0; i < namesInPriorityOrder.length; i++) {
+                        const wanted = namesInPriorityOrder[i].toLowerCase();
+                        for (let j = 0; j < plugins.length; j++) {
+                            const nm = (plugins[j].Name || '');
+                            if (nm.toLowerCase() === wanted && plugins[j].Status === 'Active') {
+                                return nm;
+                            }
+                        }
+                    }
+                    return null;
+                }).catch(function () {
+                    return null;
+                });
+            }
+
             function checkInstalledPlugins() {
                 Promise.all([
                     probePlugin(['File Transformation']),
-                    probePlugin(['Custom Tabs'])
+                    resolveInstalledPlugin(['A11y-Custom Tabs', 'Custom Tabs'])
                 ]).then(function (results) {
                     setDependencyRow('bstDepFileTransformation', results[0] === true, 'File transformation');
-                    setDependencyRow('bstDepCustomTabs', results[1] === true, 'Custom tabs');
+                    const customTabsName = results[1];
+                    setDependencyRow('bstDepCustomTabs', !!customTabsName, 'Custom tabs');
+                    // Point the "Open Custom Tabs" link at whichever version is installed
+                    const ctLink = document.querySelector('[data-bst-customtabs-link]');
+                    if (ctLink && customTabsName) {
+                        ctLink.href = '/web/#/configurationpage?name=' + encodeURIComponent(customTabsName);
+                    }
                 });
             }
 

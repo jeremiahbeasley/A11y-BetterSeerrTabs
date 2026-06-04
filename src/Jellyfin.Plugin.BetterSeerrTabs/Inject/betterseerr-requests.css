@@ -21,8 +21,15 @@
 }
 
 .betterseerr-requests-filter:hover,
-.betterseerr-requests-filter:focus {
+.betterseerr-requests-filter:focus-visible {
     color: var(--primaryTextColor, #fff);
+}
+
+.betterseerr-requests-filter:focus-visible,
+.betterseerr-requests-prev:focus-visible,
+.betterseerr-requests-next:focus-visible {
+    outline: 2px solid var(--focusBorderColor, #00a4dc);
+    outline-offset: 2px;
 }
 
 .betterseerr-requests-filter.is-active {
@@ -87,6 +94,11 @@
 .betterseerr-request-action-btn:hover,
 .betterseerr-request-action-btn:focus-visible {
     transform: scale(1.05);
+}
+
+.betterseerr-request-action-btn:focus-visible {
+    outline: 2px solid var(--focusBorderColor, #00a4dc);
+    outline-offset: 2px;
 }
 
 .betterseerr-request-play-btn {
@@ -210,6 +222,18 @@
     font-weight: 600;
 }
 
+.betterseerr-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
 .betterseerr-request-progress[data-status="downloaded-monitored"] .betterseerr-request-progress-bar {
     background: rgba(76, 175, 80, 0.25);
 }
@@ -331,9 +355,9 @@
 }
 
 .betterseerr-request-chip--available { background: #2e7d32; }
-.betterseerr-request-chip--partial { background: #558b2f; }
+.betterseerr-request-chip--partial { background: #44701f; }
 .betterseerr-request-chip--processing { background: var(--buttonBackground, #00a4dc); }
-.betterseerr-request-chip--pending { background: #ef6c00; }
+.betterseerr-request-chip--pending { background: #b35200; }
 .betterseerr-request-chip--approved { background: #1565c0; }
 .betterseerr-request-chip--declined { background: #c62828; }
 .betterseerr-request-chip--4k { background: #6a1b9a; }

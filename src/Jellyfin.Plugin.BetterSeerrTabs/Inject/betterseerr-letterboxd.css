@@ -47,9 +47,10 @@
     font-size: 1.05em;
 }
 
-.betterseerr-letterboxd-header input:focus {
+.betterseerr-letterboxd-header input:focus-visible {
     border-color: var(--accent, #00a4dc);
-    outline: none;
+    outline: 2px solid var(--focusBorderColor, #00a4dc);
+    outline-offset: 2px;
 }
 
 .betterseerr-letterboxd-header button,
@@ -92,8 +93,8 @@
 .betterseerr-letterboxd-error {
     padding: 0.65em 0.85em;
     border-radius: 0.35em;
-    background: rgba(220, 53, 69, 0.15);
-    color: #ffb4bd;
+    background: rgba(120, 20, 30, 0.6);
+    color: #ffd6da;
 }
 
 .betterseerr-letterboxd-meta {
@@ -345,6 +346,11 @@
 
 .betterseerr-discover-card.betterseerr-letterboxd-card {
     cursor: pointer;
+}
+
+.betterseerr-discover-card.betterseerr-letterboxd-card:focus-visible {
+    outline: 2px solid var(--focusBorderColor, #00a4dc);
+    outline-offset: 2px;
 }
 
 .betterseerr-letterboxd-select-indicator {

@@ -325,7 +325,7 @@
     font-size: 0.875rem;
     font-weight: 600;
     color: #fff;
-    background: #005499;
+    background: #005fa3;
     cursor: pointer;
     transition: background-color 0.1s ease, opacity 0.1s ease;
     flex: 1;
@@ -656,6 +656,11 @@
 }
 
 .bst-quality-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
+    min-height: 2.5rem;
     border: none;
     background: transparent;
     color: var(--bst-type-secondary);
@@ -793,4 +798,19 @@
     height: 100%;
     color: var(--bst-type-secondary);
     font-size: 0.875rem;
+}
+
+.bst-modal-close:focus-visible,
+.bst-quality-close:focus-visible,
+.bst-quality-option:focus-visible,
+.bst-quality-continue:focus-visible,
+.bst-season-option:focus-visible,
+.bst-season-checkbox:focus-visible,
+.bst-btn-request:focus-visible,
+.bst-btn-request-4k:focus-visible,
+.bst-btn-trailer:focus-visible,
+.bst-external-link:focus-visible,
+.bst-cast-card:focus-visible {
+    outline: 2px solid var(--focusBorderColor, #00a4dc);
+    outline-offset: 2px;
 }

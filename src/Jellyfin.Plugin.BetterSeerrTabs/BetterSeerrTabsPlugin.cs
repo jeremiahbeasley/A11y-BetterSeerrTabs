@@ -10,7 +10,7 @@ public class BetterSeerrTabsPlugin : BasePlugin<PluginConfiguration>, IHasPlugin
 {
     public override Guid Id => Guid.Parse("c8e4f2a1-9b3d-4e7f-a6c2-1d5e8f0a3b7c");
 
-    public override string Name => "BetterSeerrTabs";
+    public override string Name => "A11y-BetterSeerrTabs";
 
     public static BetterSeerrTabsPlugin Instance { get; private set; } = null!;
 

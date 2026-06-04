@@ -21,7 +21,9 @@
         requesting: false,
         requestProgressAppliedCount: 0,
         requestProgressPollTimer: null,
-        bulkRoot: null
+        bulkRoot: null,
+        bulkReturnFocusEl: null,
+        bulkKeydownHandler: null
     };
 
     function escapeHtml(text) {
@@ -254,7 +256,7 @@
                 '<div class="bst-letterboxd-bulk-progress-track">' +
                     '<div class="bst-letterboxd-bulk-progress-fill" data-bulk-progress-fill style="width:0%"></div>' +
                 '</div>' +
-                '<span class="bst-letterboxd-bulk-progress-count" data-bulk-progress-count>0 of ' + tmdbIds.length + '</span>' +
+                '<span class="bst-letterboxd-bulk-progress-count" data-bulk-progress-count aria-live="polite" aria-atomic="true">0 of ' + tmdbIds.length + '</span>' +
             '</div>' +
             '<div class="bst-letterboxd-bulk-items" data-bulk-items>' +
                 tmdbIds.map(function (id) {
@@ -263,7 +265,7 @@
                             '<span class="bst-letterboxd-bulk-item-title">' + escapeHtml(getItemTitle(id) || 'Movie') + '</span>' +
                             '<span class="bst-letterboxd-bulk-item-quality" data-bulk-quality></span>' +
                         '</div>' +
-                        '<span class="bst-letterboxd-bulk-item-status" data-bulk-status>Waiting</span>' +
+                        '<span class="bst-letterboxd-bulk-item-status" data-bulk-status aria-live="polite" aria-atomic="true">Waiting</span>' +
                     '</div>';
                 }).join('') +
             '</div>' +
@@ -429,6 +431,7 @@
             state.selectedIds.delete(tmdbId);
             card.classList.remove('is-selected');
             card.setAttribute('aria-selected', 'false');
+            card.setAttribute('aria-checked', 'false');
         }
     }
 
@@ -497,22 +500,37 @@
     }
 
     function updatePanelErrorBar(container, message) {
+        const input = container.querySelector('#betterseerr-letterboxd-username');
         let errorEl = container.querySelector('.betterseerr-letterboxd-error');
         if (message) {
             if (!errorEl) {
                 errorEl = document.createElement('div');
                 errorEl.className = 'betterseerr-letterboxd-error';
+                errorEl.id = 'betterseerr-letterboxd-error';
+                errorEl.setAttribute('role', 'alert');
+                errorEl.setAttribute('aria-live', 'assertive');
                 const help = container.querySelector('.betterseerr-letterboxd-help');
                 if (help) {
                     help.insertAdjacentElement('afterend', errorEl);
                 }
             }
+            errorEl.id = 'betterseerr-letterboxd-error';
+            errorEl.setAttribute('role', 'alert');
+            errorEl.setAttribute('aria-live', 'assertive');
             errorEl.textContent = message;
+            if (input) {
+                input.setAttribute('aria-invalid', 'true');
+                input.setAttribute('aria-describedby', 'betterseerr-letterboxd-error');
+            }
             return;
         }
 
         if (errorEl) {
             errorEl.remove();
+        }
+        if (input) {
+            input.removeAttribute('aria-invalid');
+            input.removeAttribute('aria-describedby');
         }
     }
 
@@ -548,7 +566,7 @@
                 '<div class="betterseerr-letterboxd-help">Public Letterboxd watchlists only. Enter your username, get watchlist, select movies, then request them in bulk.</div>';
 
         if (lastError) {
-            html += '<div class="betterseerr-letterboxd-error">' + escapeHtml(lastError) + '</div>';
+            html += '<div class="betterseerr-letterboxd-error" id="betterseerr-letterboxd-error" role="alert" aria-live="assertive">' + escapeHtml(lastError) + '</div>';
         }
 
         if (state.syncing) {
@@ -659,7 +677,12 @@
                 if (state.selectedIds.has(tmdbId)) {
                     card.classList.add('is-selected');
                 }
+                // Expose the poster card as a keyboard-operable checkbox so it can be
+                // toggled with Enter/Space, not just the mouse.
+                card.setAttribute('tabindex', '0');
+                card.setAttribute('role', 'checkbox');
                 card.setAttribute('aria-selected', state.selectedIds.has(tmdbId) ? 'true' : 'false');
+                card.setAttribute('aria-checked', state.selectedIds.has(tmdbId) ? 'true' : 'false');
 
                 const posterArea = card.querySelector('.cardScalable') || card;
 
@@ -686,6 +709,19 @@
                 posterArea.appendChild(actions);
 
                 card.addEventListener('click', function (event) {
+                    if (event.target.closest('.betterseerr-request-card-actions')) {
+                        return;
+                    }
+
+                    event.preventDefault();
+                    event.stopPropagation();
+                    toggleSelection(tmdbId, !state.selectedIds.has(tmdbId), container);
+                });
+
+                card.addEventListener('keydown', function (event) {
+                    if (event.key !== 'Enter' && event.key !== ' ' && event.key !== 'Spacebar') {
+                        return;
+                    }
                     if (event.target.closest('.betterseerr-request-card-actions')) {
                         return;
                     }
@@ -745,6 +781,7 @@
             const isSelected = state.selectedIds.has(tmdbId);
             card.classList.toggle('is-selected', isSelected);
             card.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+            card.setAttribute('aria-checked', isSelected ? 'true' : 'false');
         });
     }
 
@@ -810,14 +847,25 @@
     }
 
     function closeBulkModal() {
+        if (state.bulkKeydownHandler) {
+            document.removeEventListener('keydown', state.bulkKeydownHandler);
+            state.bulkKeydownHandler = null;
+        }
         if (state.bulkRoot) {
             state.bulkRoot.remove();
             state.bulkRoot = null;
         }
+        // Restore focus to the trigger if it is still in the DOM.
+        if (state.bulkReturnFocusEl && state.bulkReturnFocusEl.isConnected) {
+            state.bulkReturnFocusEl.focus();
+        }
+        state.bulkReturnFocusEl = null;
     }
 
     function createBulkModalShell(title) {
+        const returnFocusEl = document.activeElement;
         closeBulkModal();
+        state.bulkReturnFocusEl = returnFocusEl instanceof HTMLElement ? returnFocusEl : null;
 
         const wrapper = document.createElement('div');
         wrapper.className = 'bst-quality-wrapper';
@@ -830,6 +878,7 @@
         panel.className = 'bst-quality-panel';
         panel.setAttribute('role', 'dialog');
         panel.setAttribute('aria-modal', 'true');
+        panel.setAttribute('tabindex', '-1');
         panel.innerHTML =
             '<div class="bst-quality-header">' +
                 '<h3>' + escapeHtml(title) + '</h3>' +
@@ -842,7 +891,51 @@
         document.body.appendChild(wrapper);
         state.bulkRoot = wrapper;
 
-        panel.querySelector('.bst-quality-close').addEventListener('click', closeBulkModal);
+        const closeBtn = panel.querySelector('.bst-quality-close');
+        closeBtn.addEventListener('click', closeBulkModal);
+
+        // Close on Escape, mirroring the config modal pattern, and trap Tab
+        // inside the dialog (WCAG 2.1.2: focus stays locked in the modal
+        // until it is dismissed).
+        state.bulkKeydownHandler = function (event) {
+            if (event.key === 'Escape' && !closeBtn.disabled) {
+                event.preventDefault();
+                closeBulkModal();
+                return;
+            }
+            if (event.key !== 'Tab') {
+                return;
+            }
+            const focusables = panel.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+            const enabled = Array.prototype.filter.call(focusables, function (el) {
+                return !el.disabled && el.offsetParent !== null;
+            });
+            if (!enabled.length) {
+                event.preventDefault();
+                panel.focus();
+                return;
+            }
+            const first = enabled[0];
+            const last = enabled[enabled.length - 1];
+            if (!panel.contains(document.activeElement)) {
+                event.preventDefault();
+                first.focus();
+            } else if (event.shiftKey && (document.activeElement === first || document.activeElement === panel)) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        };
+        document.addEventListener('keydown', state.bulkKeydownHandler);
+
+        // Move focus into the dialog on open.
+        if (closeBtn && !closeBtn.disabled) {
+            closeBtn.focus();
+        } else {
+            panel.focus();
+        }
 
         return panel;
     }

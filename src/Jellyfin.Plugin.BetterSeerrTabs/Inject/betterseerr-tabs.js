@@ -21,6 +21,12 @@ if (typeof window.betterSeerrTabsPlugin === 'undefined') {
         _handlersBound: false,
         _gridPageSize: 40,
         _displaySettings: null,
+        _sectionHeadingSeq: 0,
+
+        nextSectionHeadingId: function () {
+            this._sectionHeadingSeq += 1;
+            return 'betterseerr-section-heading-' + this._sectionHeadingSeq;
+        },
 
         init: function () {
             if (typeof ApiClient === 'undefined') {
@@ -599,6 +605,8 @@ if (typeof window.betterSeerrTabsPlugin === 'undefined') {
             const h2 = document.createElement('h2');
             h2.className = 'sectionTitle sectionTitle-cards';
             h2.textContent = title;
+            const headingId = this.nextSectionHeadingId();
+            h2.id = headingId;
             titleContainer.appendChild(h2);
 
             if (path && items && items.length > 0) {
@@ -616,6 +624,7 @@ if (typeof window.betterSeerrTabsPlugin === 'undefined') {
             const itemsContainer = document.createElement('div');
             itemsContainer.setAttribute('is', 'emby-itemscontainer');
             itemsContainer.className = 'itemsContainer scrollSlider focuscontainer-x';
+            itemsContainer.setAttribute('aria-labelledby', headingId);
 
             if (!items || items.length === 0) {
                 const empty = document.createElement('div');
@@ -661,12 +670,15 @@ if (typeof window.betterSeerrTabsPlugin === 'undefined') {
             const h2 = document.createElement('h2');
             h2.className = 'sectionTitle sectionTitle-cards';
             h2.textContent = title;
+            const headingId = this.nextSectionHeadingId();
+            h2.id = headingId;
             titleContainer.appendChild(h2);
             section.appendChild(titleContainer);
 
             const itemsContainer = document.createElement('div');
             itemsContainer.setAttribute('is', 'emby-itemscontainer');
             itemsContainer.className = 'itemsContainer scrollSlider focuscontainer-x';
+            itemsContainer.setAttribute('aria-labelledby', headingId);
 
             let html = '';
             const self = this;
@@ -719,7 +731,7 @@ if (typeof window.betterSeerrTabsPlugin === 'undefined') {
                 content += '<span class="betterseerr-box-label">' + safeName + '</span>';
             }
 
-            return '<button type="button" class="betterseerr-box-card" data-kind="' + kind + '" data-media-type="' + mediaType + '" data-id="' + id + '" data-name="' + safeName + '">' +
+            return '<button type="button" class="betterseerr-box-card" aria-label="Browse ' + safeName + '" data-kind="' + kind + '" data-media-type="' + mediaType + '" data-id="' + id + '" data-name="' + safeName + '">' +
                 content +
                 '</button>';
         },
@@ -805,17 +817,18 @@ if (typeof window.betterSeerrTabsPlugin === 'undefined') {
                 const imageAttrs = posterUrl
                     ? ' data-src="' + safeUrl + '"'
                     : '';
+                const rootAttrs = interactive ? ' role="button" tabindex="0" aria-label="' + safeName + '"' : '';
 
-                html += '<div class="card ' + cardType + ' betterseerr-discover-card' + staticClass + '" data-tmdb-id="' + mediaId + '" data-media-type="' + mediaType + '">';
+                html += '<div class="card ' + cardType + ' betterseerr-discover-card' + staticClass + '"' + rootAttrs + ' data-tmdb-id="' + mediaId + '" data-media-type="' + mediaType + '">';
                 html += '   <div class="' + boxClass + '">';
                 html += '       <div class="cardScalable">';
                 html += '           <div class="cardPadder ' + padderType + ' lazy-hidden-children"></div>';
-                html += '           <div class="cardImageContainer coveredImage cardContent lazy lazy-hidden"' + imageAttrs + ' aria-label="' + safeName + '"></div>';
+                html += '           <div class="cardImageContainer coveredImage cardContent lazy lazy-hidden"' + imageAttrs + '></div>';
                 if (interactive) {
                     html += '           <div class="cardOverlayContainer">';
                     html += '               <div class="cardImageContainer"></div>';
                     html += '               <div class="cardOverlayButton-br flex">';
-                    html += '                   <button is="discover-requestbutton" type="button" class="discover-requestbutton cardOverlayButton cardOverlayButton-hover paper-icon-button-light emby-button" data-id="' + mediaId + '" data-media-type="' + mediaType + '">';
+                    html += '                   <button is="discover-requestbutton" type="button" class="discover-requestbutton cardOverlayButton cardOverlayButton-hover paper-icon-button-light emby-button" data-id="' + mediaId + '" data-media-type="' + mediaType + '" aria-label="Request ' + safeName + '">';
                     html += '                       <span class="material-icons cardOverlayButtonIcon cardOverlayButtonIcon-hover add" aria-hidden="true"></span>';
                     html += '                   </button>';
                     html += '               </div>';
@@ -863,12 +876,13 @@ if (typeof window.betterSeerrTabsPlugin === 'undefined') {
                 const safeBackdropPath = self.escapeHtml(tmdbBackdropPath);
                 const fallbackAttr = safeFallback ? ' data-fallback-src="' + safeFallback + '"' : '';
                 const backdropPathAttr = safeBackdropPath ? ' data-tmdb-backdrop-path="' + safeBackdropPath + '"' : '';
+                const rootAttrs = interactive ? ' role="button" tabindex="0" aria-label="' + safeName + '"' : '';
 
-                html += '<div class="card betterseerr-discover-card betterseerr-discover-card--backdrop' + gridClass + staticClass + '" data-tmdb-id="' + mediaId + '" data-media-type="' + mediaType + '"' + fallbackAttr + backdropPathAttr + '>';
+                html += '<div class="card betterseerr-discover-card betterseerr-discover-card--backdrop' + gridClass + staticClass + '"' + rootAttrs + ' data-tmdb-id="' + mediaId + '" data-media-type="' + mediaType + '"' + fallbackAttr + backdropPathAttr + '>';
                 html += '   <div class="' + boxClass + '">';
                 html += '       <div class="cardScalable betterseerr-discover-backdrop-scalable">';
                 html += '           <div class="cardPadder betterseerr-discover-backdrop-padder"></div>';
-                html += '           <div class="cardImageContainer coveredImage cardContent betterseerr-discover-backdrop-image" aria-label="' + safeName + '">';
+                html += '           <div class="cardImageContainer coveredImage cardContent betterseerr-discover-backdrop-image">';
                 html += '               <span class="betterseerr-discover-backdrop-media"></span>';
                 html += '               <span class="betterseerr-discover-overlay-title betterseerr-box-label">' + safeName + '</span>';
                 html += '           </div>';
@@ -876,7 +890,7 @@ if (typeof window.betterSeerrTabsPlugin === 'undefined') {
                     html += '           <div class="cardOverlayContainer">';
                     html += '               <div class="cardImageContainer"></div>';
                     html += '               <div class="cardOverlayButton-br flex">';
-                    html += '                   <button is="discover-requestbutton" type="button" class="discover-requestbutton cardOverlayButton cardOverlayButton-hover paper-icon-button-light emby-button" data-id="' + mediaId + '" data-media-type="' + mediaType + '">';
+                    html += '                   <button is="discover-requestbutton" type="button" class="discover-requestbutton cardOverlayButton cardOverlayButton-hover paper-icon-button-light emby-button" data-id="' + mediaId + '" data-media-type="' + mediaType + '" aria-label="Request ' + safeName + '">';
                     html += '                       <span class="material-icons cardOverlayButtonIcon cardOverlayButtonIcon-hover add" aria-hidden="true"></span>';
                     html += '                   </button>';
                     html += '               </div>';
@@ -1140,6 +1154,38 @@ if (typeof window.betterSeerrTabsPlugin === 'undefined') {
                     window.betterSeerrModal.open(mediaId, mediaType);
                 }
             }, true);
+
+            // Cards use role="button" (they contain a nested request button, so a real
+            // <button> root is invalid), so handle keyboard/remote activation explicitly
+            document.addEventListener('keydown', function (e) {
+                if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') {
+                    return;
+                }
+
+                if (e.target.closest('.discover-requestbutton')) {
+                    return;
+                }
+
+                const card = e.target.closest('.betterseerr-discover-card[role="button"]');
+                if (!card || card.classList.contains('betterseerr-discover-card--static') ||
+                    !card.closest('.betterseerr-movies-sections, .betterseerr-tv-sections, .betterseerr-grid-view')) {
+                    return;
+                }
+
+                const mediaId = card.dataset.tmdbId;
+                const mediaType = card.dataset.mediaType;
+                if (!mediaId || !mediaType) {
+                    return;
+                }
+
+                e.preventDefault();
+                e.stopPropagation();
+                e.stopImmediatePropagation();
+
+                if (window.betterSeerrModal && window.betterSeerrModal.open) {
+                    window.betterSeerrModal.open(mediaId, mediaType);
+                }
+            }, true);
         },
 
         bindViewMoreHandler: function () {
@@ -1239,6 +1285,7 @@ if (typeof window.betterSeerrTabsPlugin === 'undefined') {
                 const backBtn = document.createElement('button');
                 backBtn.type = 'button';
                 backBtn.className = 'betterseerr-grid-back paper-icon-button-light emby-button';
+                backBtn.setAttribute('aria-label', 'Back');
                 backBtn.innerHTML = '<span class="material-icons" aria-hidden="true">arrow_back</span>';
                 backBtn.addEventListener('click', function () {
                     self.closeGridView(container);

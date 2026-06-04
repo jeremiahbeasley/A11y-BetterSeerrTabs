@@ -10,6 +10,13 @@
     let activeQualityRoot = null;
     let escapeHandler = null;
 
+    let detailsTriggerEl = null;
+    let seasonTriggerEl = null;
+    let qualityTriggerEl = null;
+    let detailsTrapCleanup = null;
+    let seasonTrapCleanup = null;
+    let qualityTrapCleanup = null;
+
     function escapeHtml(text) {
         const div = document.createElement('div');
         div.textContent = text || '';
@@ -425,29 +432,107 @@
         }
     }
 
+    const BST_FOCUSABLE_SELECTOR =
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+
+    function bstRememberFocus() {
+        return document.activeElement;
+    }
+
+    function bstRestoreFocus(saved) {
+        if (saved && typeof saved.focus === 'function' && document.contains(saved)) {
+            saved.focus();
+        }
+    }
+
+    function bstTrapFocus(panel, isSuppressed) {
+        function getFocusable() {
+            return Array.prototype.slice
+                .call(panel.querySelectorAll(BST_FOCUSABLE_SELECTOR))
+                .filter(function (el) {
+                    return !el.disabled && el.offsetParent !== null;
+                });
+        }
+
+        function onKeyDown(e) {
+            if (e.key !== 'Tab') {
+                return;
+            }
+            // Stacked modals are siblings on <body>; when a higher modal is
+            // open this lower trap must stand down or it would steal focus.
+            if (isSuppressed && isSuppressed()) {
+                return;
+            }
+            const focusable = getFocusable();
+            if (!focusable.length) {
+                e.preventDefault();
+                return;
+            }
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (e.shiftKey) {
+                if (document.activeElement === first || !panel.contains(document.activeElement)) {
+                    e.preventDefault();
+                    last.focus();
+                }
+            } else {
+                if (document.activeElement === last || !panel.contains(document.activeElement)) {
+                    e.preventDefault();
+                    first.focus();
+                }
+            }
+        }
+
+        // Document-level listener: a panel-level one misses Tab presses when
+        // focus has drifted to <body> (e.g. after clicking a non-focusable
+        // area of the dialog), which would let focus escape into the page.
+        document.addEventListener('keydown', onKeyDown, true);
+        return function () {
+            document.removeEventListener('keydown', onKeyDown, true);
+        };
+    }
+
     function closeQualityModal() {
+        if (qualityTrapCleanup) {
+            qualityTrapCleanup();
+            qualityTrapCleanup = null;
+        }
         if (activeQualityRoot) {
             activeQualityRoot.remove();
             activeQualityRoot = null;
         }
+        bstRestoreFocus(qualityTriggerEl);
+        qualityTriggerEl = null;
     }
 
     function closeSeasonModal() {
+        if (seasonTrapCleanup) {
+            seasonTrapCleanup();
+            seasonTrapCleanup = null;
+        }
         if (activeSeasonRoot) {
             activeSeasonRoot.remove();
             activeSeasonRoot = null;
         }
+        bstRestoreFocus(seasonTriggerEl);
+        seasonTriggerEl = null;
     }
 
     function closeDetailsModal() {
         closeQualityModal();
         closeSeasonModal();
+        if (detailsTrapCleanup) {
+            detailsTrapCleanup();
+            detailsTrapCleanup = null;
+        }
         if (activeDetailsRoot) {
             activeDetailsRoot.remove();
             activeDetailsRoot = null;
         }
         removeEscapeHandler();
         document.body.style.overflow = '';
+        bstRestoreFocus(detailsTriggerEl);
+        detailsTriggerEl = null;
     }
 
     function getRequestableSeasons(details) {
@@ -499,6 +584,7 @@
     function openSeasonModal(mediaId, mediaType, title, onSuccess, is4k) {
         closeSeasonModal();
         is4k = !!is4k;
+        const savedFocus = bstRememberFocus();
 
         const wrapper = document.createElement('div');
         wrapper.className = 'bst-quality-wrapper';
@@ -511,6 +597,7 @@
         panel.className = 'bst-quality-panel';
         panel.setAttribute('role', 'dialog');
         panel.setAttribute('aria-modal', 'true');
+        panel.setAttribute('aria-labelledby', 'bst-season-title');
 
         const header = document.createElement('div');
         header.className = 'bst-quality-header';
@@ -545,6 +632,9 @@
         wrapper.appendChild(panel);
         document.body.appendChild(wrapper);
         activeSeasonRoot = wrapper;
+        seasonTriggerEl = savedFocus;
+        seasonTrapCleanup = bstTrapFocus(panel, function () { return !!activeQualityRoot; });
+        closeBtn.focus();
 
         let selectedSeasons = [];
 
@@ -659,6 +749,7 @@
 
         closeQualityModal();
         is4k = !!is4k;
+        const savedFocus = bstRememberFocus();
 
         const wrapper = document.createElement('div');
         wrapper.className = 'bst-quality-wrapper';
@@ -671,6 +762,7 @@
         panel.className = 'bst-quality-panel';
         panel.setAttribute('role', 'dialog');
         panel.setAttribute('aria-modal', 'true');
+        panel.setAttribute('aria-labelledby', 'bst-quality-title');
 
         const header = document.createElement('div');
         header.className = 'bst-quality-header';
@@ -694,6 +786,9 @@
         wrapper.appendChild(panel);
         document.body.appendChild(wrapper);
         activeQualityRoot = wrapper;
+        qualityTriggerEl = savedFocus;
+        qualityTrapCleanup = bstTrapFocus(panel);
+        closeBtn.focus();
 
         ApiClient.ajax({
             url: ApiClient.getUrl('BetterSeerrTabs/request-options/' + mediaType),
@@ -782,6 +877,9 @@
 
         const card = document.createElement('div');
         card.className = 'bst-aether-card';
+        card.setAttribute('role', 'dialog');
+        card.setAttribute('aria-modal', 'true');
+        card.setAttribute('aria-labelledby', 'bst-details-title');
 
         const inner = document.createElement('div');
         inner.className = 'bst-aether-card-inner';
@@ -813,6 +911,7 @@
 
         const titleEl = document.createElement('h1');
         titleEl.className = 'bst-hero-title-fallback';
+        titleEl.id = 'bst-details-title';
         titleEl.textContent = title;
 
         const logoUrl = getLogoImageUrl(data);
@@ -1044,6 +1143,7 @@
 
     function openDetailsModal(mediaId, mediaType) {
         closeDetailsModal();
+        const savedFocus = bstRememberFocus();
 
         const loading = document.createElement('div');
         loading.className = 'bst-popout-wrapper';
@@ -1059,6 +1159,16 @@
             const dom = buildDetailsDom(data, mediaId, mediaType);
             loading.replaceWith(dom);
             activeDetailsRoot = dom;
+            detailsTriggerEl = savedFocus;
+
+            const card = dom.querySelector('.bst-aether-card');
+            if (card) {
+                detailsTrapCleanup = bstTrapFocus(card, function () { return !!activeSeasonRoot || !!activeQualityRoot; });
+                const closeBtn = card.querySelector('.bst-modal-close');
+                if (closeBtn) {
+                    closeBtn.focus();
+                }
+            }
 
             escapeHandler = function (e) {
                 if (e.key === 'Escape') {
