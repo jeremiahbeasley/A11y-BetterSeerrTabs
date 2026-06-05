@@ -798,9 +798,7 @@
     height: 100%;
     color: var(--bst-type-secondary);
     font-size: 0.875rem;
-}
-
-.bst-modal-close:focus-visible,
+}.bst-modal-close:focus-visible,
 .bst-quality-close:focus-visible,
 .bst-quality-option:focus-visible,
 .bst-quality-continue:focus-visible,
@@ -810,7 +808,18 @@
 .bst-btn-request-4k:focus-visible,
 .bst-btn-trailer:focus-visible,
 .bst-external-link:focus-visible,
-.bst-cast-card:focus-visible {
+.bst-cast-card:focus-visible,
+.bst-modal-close.show-focus:focus,
+.bst-quality-close.show-focus:focus,
+.bst-quality-option.show-focus:focus,
+.bst-quality-continue.show-focus:focus,
+.bst-season-option.show-focus:focus,
+.bst-season-checkbox.show-focus:focus,
+.bst-btn-request.show-focus:focus,
+.bst-btn-request-4k.show-focus:focus,
+.bst-btn-trailer.show-focus:focus,
+.bst-external-link.show-focus:focus,
+.bst-cast-card.show-focus:focus {
     outline: 2px solid var(--focusBorderColor, #00a4dc);
     outline-offset: 2px;
 }

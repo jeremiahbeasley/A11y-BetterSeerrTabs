@@ -818,8 +818,9 @@ if (typeof window.betterSeerrTabsPlugin === 'undefined') {
                     ? ' data-src="' + safeUrl + '"'
                     : '';
                 const rootAttrs = interactive ? ' role="button" tabindex="0" aria-label="' + safeName + '"' : '';
+                const focusClass = interactive ? ' focusable' : '';
 
-                html += '<div class="card ' + cardType + ' betterseerr-discover-card' + staticClass + '"' + rootAttrs + ' data-tmdb-id="' + mediaId + '" data-media-type="' + mediaType + '">';
+                html += '<div class="card ' + cardType + ' betterseerr-discover-card' + staticClass + focusClass + '"' + rootAttrs + ' data-tmdb-id="' + mediaId + '" data-media-type="' + mediaType + '">';
                 html += '   <div class="' + boxClass + '">';
                 html += '       <div class="cardScalable">';
                 html += '           <div class="cardPadder ' + padderType + ' lazy-hidden-children"></div>';
@@ -877,8 +878,9 @@ if (typeof window.betterSeerrTabsPlugin === 'undefined') {
                 const fallbackAttr = safeFallback ? ' data-fallback-src="' + safeFallback + '"' : '';
                 const backdropPathAttr = safeBackdropPath ? ' data-tmdb-backdrop-path="' + safeBackdropPath + '"' : '';
                 const rootAttrs = interactive ? ' role="button" tabindex="0" aria-label="' + safeName + '"' : '';
+                const focusClass = interactive ? ' focusable' : '';
 
-                html += '<div class="card betterseerr-discover-card betterseerr-discover-card--backdrop' + gridClass + staticClass + '"' + rootAttrs + ' data-tmdb-id="' + mediaId + '" data-media-type="' + mediaType + '"' + fallbackAttr + backdropPathAttr + '>';
+                html += '<div class="card betterseerr-discover-card betterseerr-discover-card--backdrop' + gridClass + staticClass + focusClass + '"' + rootAttrs + ' data-tmdb-id="' + mediaId + '" data-media-type="' + mediaType + '"' + fallbackAttr + backdropPathAttr + '>';
                 html += '   <div class="' + boxClass + '">';
                 html += '       <div class="cardScalable betterseerr-discover-backdrop-scalable">';
                 html += '           <div class="cardPadder betterseerr-discover-backdrop-padder"></div>';
@@ -1396,6 +1398,7 @@ if (typeof window.betterSeerrTabsPlugin === 'undefined') {
                 });
 
                 itemsContainer.insertAdjacentHTML('beforeend', self.createDiscoverCards(newItems, true));
+                self.tvFocusSweep(itemsContainer);
                 if (self.shouldUseBackdropThumbnails()) {
                     self.hydrateDiscoverBackdropCards(itemsContainer);
                 } else {
@@ -1421,7 +1424,21 @@ if (typeof window.betterSeerrTabsPlugin === 'undefined') {
             });
         },
 
+        // TV mode: jellyfin-web's focus manager only reaches real buttons/anchors
+        // or elements with the .focusable class, and shows focus visuals via the
+        // show-focus class + plain :focus (NOT :focus-visible, which doesn't match
+        // its programmatic focus). Mirror that convention onto our elements.
+        tvFocusSweep: function (root) {
+            if (!document.querySelector('.show-focus')) {
+                return; // not in TV mode
+            }
+            root.querySelectorAll('button, a, .focusable, [tabindex="0"]').forEach(function (el) {
+                el.classList.add('show-focus');
+            });
+        },
+
         refreshScrollers: function (container) {
+            this.tvFocusSweep(container);
             requestAnimationFrame(function () {
                 requestAnimationFrame(function () {
                     const scrollers = container.querySelectorAll('[is="emby-scroller"]');

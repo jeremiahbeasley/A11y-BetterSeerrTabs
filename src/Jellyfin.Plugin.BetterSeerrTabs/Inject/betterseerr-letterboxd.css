@@ -45,9 +45,8 @@
     background: var(--cardBackground, rgba(255, 255, 255, 0.08));
     color: inherit;
     font-size: 1.05em;
-}
-
-.betterseerr-letterboxd-header input:focus-visible {
+}.betterseerr-letterboxd-header input:focus-visible,
+.betterseerr-letterboxd-header input.show-focus:focus {
     border-color: var(--accent, #00a4dc);
     outline: 2px solid var(--focusBorderColor, #00a4dc);
     outline-offset: 2px;
@@ -346,9 +345,8 @@
 
 .betterseerr-discover-card.betterseerr-letterboxd-card {
     cursor: pointer;
-}
-
-.betterseerr-discover-card.betterseerr-letterboxd-card:focus-visible {
+}.betterseerr-discover-card.betterseerr-letterboxd-card:focus-visible,
+.betterseerr-discover-card.betterseerr-letterboxd-card.show-focus:focus {
     outline: 2px solid var(--focusBorderColor, #00a4dc);
     outline-offset: 2px;
 }

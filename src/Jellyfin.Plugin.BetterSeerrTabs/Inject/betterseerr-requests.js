@@ -86,6 +86,16 @@
         window.open(url, '_blank', 'noopener,noreferrer');
     }
 
+
+    // TV mode: jellyfin-web's focus manager only reaches real buttons/anchors or
+    // .focusable elements, and shows focus visuals via show-focus + plain :focus.
+    function bstTvFocusSweep(root) {
+        if (!root || !document.querySelector('.show-focus')) return;
+        root.querySelectorAll('button, a, .focusable, [tabindex="0"]').forEach(function (el) {
+            el.classList.add('show-focus');
+        });
+    }
+
     function escapeHtml(text) {
         const div = document.createElement('div');
         div.textContent = text || '';
@@ -597,6 +607,7 @@
 
         if (!state.allRequests.length) {
             body.innerHTML = '<div class="betterseerr-empty-row padded-left">No requests found.</div>';
+        bstTvFocusSweep(body);
             state.rendered = true;
             return;
         }

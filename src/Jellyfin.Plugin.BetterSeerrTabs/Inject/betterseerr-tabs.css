@@ -22,9 +22,8 @@
     justify-content: center;
     position: relative;
     overflow: hidden;
-}
-
-.betterseerr-box-card:focus-visible {
+}.betterseerr-box-card:focus-visible,
+.betterseerr-box-card.show-focus:focus {
     outline: 2px solid var(--focusBorderColor, #00a4dc);
     outline-offset: 2px;
 }
@@ -103,9 +102,8 @@
 .betterseerr-view-more:focus {
     opacity: 1;
     color: var(--primaryTextColor, #ccc);
-}
-
-.betterseerr-view-more:focus-visible {
+}.betterseerr-view-more:focus-visible,
+.betterseerr-view-more.show-focus:focus {
     outline: 2px solid var(--focusBorderColor, #00a4dc);
     outline-offset: 2px;
 }
@@ -143,9 +141,8 @@
 
 .betterseerr-discover-card[role="button"] {
     cursor: pointer;
-}
-
-.betterseerr-discover-card[role="button"]:focus-visible {
+}.betterseerr-discover-card[role="button"]:focus-visible,
+.betterseerr-discover-card[role="button"].show-focus:focus {
     outline: 2px solid var(--focusBorderColor, #00a4dc);
     outline-offset: 2px;
 }

@@ -606,6 +606,7 @@
         html += '</div>';
 
         container.innerHTML = html;
+        bstTvFocusSweep(container);
         renderGrid(container);
 
         const form = container.querySelector('[data-letterboxd-form]');
@@ -680,6 +681,7 @@
                 // Expose the poster card as a keyboard-operable checkbox so it can be
                 // toggled with Enter/Space, not just the mouse.
                 card.setAttribute('tabindex', '0');
+                card.classList.add('focusable');
                 card.setAttribute('role', 'checkbox');
                 card.setAttribute('aria-selected', state.selectedIds.has(tmdbId) ? 'true' : 'false');
                 card.setAttribute('aria-checked', state.selectedIds.has(tmdbId) ? 'true' : 'false');
@@ -890,6 +892,7 @@
         wrapper.appendChild(panel);
         document.body.appendChild(wrapper);
         state.bulkRoot = wrapper;
+        bstTvFocusSweep(wrapper);
 
         const closeBtn = panel.querySelector('.bst-quality-close');
         closeBtn.addEventListener('click', closeBulkModal);
@@ -938,6 +941,16 @@
         }
 
         return panel;
+    }
+
+
+    // TV mode: jellyfin-web's focus manager only reaches real buttons/anchors or
+    // .focusable elements, and shows focus visuals via show-focus + plain :focus.
+    function bstTvFocusSweep(root) {
+        if (!root || !document.querySelector('.show-focus')) return;
+        root.querySelectorAll('button, a, .focusable, [tabindex="0"]').forEach(function (el) {
+            el.classList.add('show-focus');
+        });
     }
 
     function getSelectedTmdbIds() {

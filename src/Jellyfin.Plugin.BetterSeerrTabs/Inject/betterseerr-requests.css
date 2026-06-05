@@ -18,16 +18,16 @@
     cursor: pointer;
     border-bottom: 2px solid transparent;
     transition: color 0.15s, border-color 0.15s;
-}
-
-.betterseerr-requests-filter:hover,
-.betterseerr-requests-filter:focus-visible {
-    color: var(--primaryTextColor, #fff);
-}
-
+}.betterseerr-requests-filter:hover,
 .betterseerr-requests-filter:focus-visible,
+.betterseerr-requests-filter.show-focus:focus {
+    color: var(--primaryTextColor, #fff);
+}.betterseerr-requests-filter:focus-visible,
 .betterseerr-requests-prev:focus-visible,
-.betterseerr-requests-next:focus-visible {
+.betterseerr-requests-next:focus-visible,
+.betterseerr-requests-filter.show-focus:focus,
+.betterseerr-requests-prev.show-focus:focus,
+.betterseerr-requests-next.show-focus:focus {
     outline: 2px solid var(--focusBorderColor, #00a4dc);
     outline-offset: 2px;
 }
@@ -89,14 +89,12 @@
     opacity: 1;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
     transition: transform 0.15s ease;
-}
-
-.betterseerr-request-action-btn:hover,
-.betterseerr-request-action-btn:focus-visible {
+}.betterseerr-request-action-btn:hover,
+.betterseerr-request-action-btn:focus-visible,
+.betterseerr-request-action-btn.show-focus:focus {
     transform: scale(1.05);
-}
-
-.betterseerr-request-action-btn:focus-visible {
+}.betterseerr-request-action-btn:focus-visible,
+.betterseerr-request-action-btn.show-focus:focus {
     outline: 2px solid var(--focusBorderColor, #00a4dc);
     outline-offset: 2px;
 }

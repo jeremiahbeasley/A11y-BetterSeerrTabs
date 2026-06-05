@@ -435,6 +435,16 @@
     const BST_FOCUSABLE_SELECTOR =
         'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
+
+    // TV mode: jellyfin-web's focus manager only reaches real buttons/anchors or
+    // .focusable elements, and shows focus visuals via show-focus + plain :focus.
+    function bstTvFocusSweep(root) {
+        if (!root || !document.querySelector('.show-focus')) return;
+        root.querySelectorAll('button, a, .focusable, [tabindex="0"]').forEach(function (el) {
+            el.classList.add('show-focus');
+        });
+    }
+
     function bstRememberFocus() {
         return document.activeElement;
     }
@@ -631,6 +641,7 @@
         wrapper.appendChild(backdrop);
         wrapper.appendChild(panel);
         document.body.appendChild(wrapper);
+        bstTvFocusSweep(wrapper);
         activeSeasonRoot = wrapper;
         seasonTriggerEl = savedFocus;
         seasonTrapCleanup = bstTrapFocus(panel, function () { return !!activeQualityRoot; });
@@ -785,6 +796,7 @@
         wrapper.appendChild(backdrop);
         wrapper.appendChild(panel);
         document.body.appendChild(wrapper);
+        bstTvFocusSweep(wrapper);
         activeQualityRoot = wrapper;
         qualityTriggerEl = savedFocus;
         qualityTrapCleanup = bstTrapFocus(panel);
@@ -1152,6 +1164,7 @@
             '<div class="bst-popout-center"><div class="bst-aether-card">' +
             '<div class="bst-modal-loading">Loading…</div></div></div>';
         document.body.appendChild(loading);
+        bstTvFocusSweep(loading);
         activeDetailsRoot = loading;
         document.body.style.overflow = 'hidden';
 
